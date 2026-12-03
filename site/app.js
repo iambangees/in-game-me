@@ -170,7 +170,15 @@
   var distanceM = 0, coins = 0, best = 0, spawnIn = 0, lastT = 0, speed = 0;
   var readyUntil = 0, shakeUntil = 0, dustIn = 0, stage = 1, stageFlashUntil = 0;
   var shield = true, invulnUntil = 0, shieldFlashUntil = 0;
+  var strikes = 0; // hits taken — 3 strikes and the run is over
   var shieldEl = document.getElementById("shield");
+
+  function paintLives() {
+    if (!shieldEl) return;
+    var hearts = "";
+    for (var hi = 0; hi < 3; hi++) hearts += hi < (3 - strikes) ? "❤️" : "🖤";
+    shieldEl.textContent = hearts + (shield ? " 🛡" : "");
+  }
   var faceImg = null, faceLoaded = false;
 
   try { best = parseInt(localStorage.getItem("igm-best") || "0", 10) || 0; } catch (e) { best = 0; }
@@ -219,10 +227,10 @@
     player = { lane: 1, jumpStart: 0, jumpH: 0, sliding: false, slideUntil: 0, x: laneX(1, 0) };
     obstacles = []; particles = []; floaters = [];
     distanceM = 0; coins = 0; stage = 1; spawnIn = 1150; dustIn = 0;
-    shield = true; invulnUntil = 0;
+    shield = true; invulnUntil = 0; strikes = 0;
     scoreEl.textContent = "0"; coinsEl.textContent = "0";
     if (stageEl) stageEl.textContent = "1";
-    if (shieldEl) shieldEl.textContent = "🛡";
+    paintLives();
   }
 
   function startGame() {
@@ -240,7 +248,7 @@
     try { draw(); } catch (e) { /* the overlay below must show no matter what */ }
     var score = scoreFor(distanceM, coins);
     if (score > best) { best = score; try { localStorage.setItem("igm-best", String(best)); } catch (e) {} bestEl.textContent = best; }
-    overlayTitle.textContent = "Wipeout!";
+    overlayTitle.textContent = "Game Over";
     overlayText.innerHTML = "Score <b>" + score + "</b> · " + Math.floor(distanceM) + " m · " + coins + " coins.<br>Best: <b>" + best + "</b>";
     startBtn.textContent = "Run again";
     overlay.style.display = "flex";
@@ -406,13 +414,25 @@
         else if (shield) {
           // The free hit: shield breaks, nearby obstacles clear, run goes on.
           shield = false; invulnUntil = now + 1300; shieldFlashUntil = now + 500;
-          if (shieldEl) shieldEl.textContent = "—";
+          paintLives();
           obstacles = obstacles.filter(function (x) { return x === o ? false : !(x.z > -0.3 && x.z < 0.45); });
           burst(player.x, GROUND_Y - 60 * U, 16, "#67e8f9", 0.3, 0.16);
           floaters.push({ x: player.x, y: GROUND_Y - 130 * U, text: "SHIELD DOWN!", life: 0 });
           break;
         }
-        else { draw(); gameOver(); return; }
+        else {
+          // A strike. The run no longer ends on one hit — 3 strikes do.
+          // Clear the area and give a brief grace so one cluster of
+          // obstacles can't eat all three lives at once.
+          strikes++;
+          invulnUntil = now + 1300; shakeUntil = now + 300;
+          paintLives();
+          obstacles = obstacles.filter(function (x) { return x === o ? false : !(x.z > -0.3 && x.z < 0.45); });
+          burst(player.x, GROUND_Y - 60 * U, 16, "#f87171", 0.3, 0.16);
+          if (strikes >= 3) { draw(); gameOver(); return; }
+          floaters.push({ x: player.x, y: GROUND_Y - 130 * U, text: "HIT " + strikes + " OF 3!", life: 0 });
+          break;
+        }
       }
       if (!o.passed && collectCoin(o, player)) {
         o.passed = true; coins++; coinsEl.textContent = coins;
@@ -567,7 +587,10 @@
     var shScale = 1 - player.jumpH * 0.45;
     ctx.fillStyle = "rgba(2,6,23,0.35)";
     ctx.beginPath(); ctx.ellipse(player.x, GROUND_Y - 4 * U, 26 * U * shScale, 7 * U * shScale, 0, 0, Math.PI * 2); ctx.fill();
+    // Blink while invulnerable (just took a hit or lost the shield)
+    if (now < invulnUntil && state === "running") ctx.globalAlpha = Math.sin(now / 55) > 0 ? 0.3 : 0.75;
     drawRunner(player.x, py, U, now);
+    ctx.globalAlpha = 1;
     // Floating score texts
     floaters.forEach(function (f) {
       ctx.globalAlpha = Math.max(0, 1 - f.life / 750);
