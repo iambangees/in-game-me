@@ -6,11 +6,13 @@ grab the coins. Fully client-side, no account, no uploads.
 
 ## How it works
 
-- **Your photo → the runner's face.** Pick a photo; it is centre-cropped to a
-  256px circle and drawn as the runner's head. It is stored only in this
-  browser's localStorage (as a downscaled JPEG data URL) so your face is there
+- **Your photo → printed on the runner's back.** The runner is seen from
+  behind (back of the head, backwards cap, jacket back), the way a runner
+  should be seen. Pick a photo; it is centre-cropped to 256px and drawn as
+  a print on the back of the runner's jacket. It is stored only in this
+  browser's localStorage (as a downscaled JPEG data URL) so it is there
   next visit, and the Remove button wipes it. Nothing is ever uploaded.
-- **No photo?** A default drawn face runs instead — same game.
+- **No photo?** The jacket carries a star emblem instead — same game.
 - **Controls:** ←/→ or swipe to switch lane, ↑/Space or swipe up (or tap) to
   jump, ↓ or swipe down to slide, P to pause. On-screen buttons too.
 - **Rules:** orange barrier = jump it; purple bar = slide under it; red train
@@ -41,14 +43,14 @@ grab the coins. Fully client-side, no account, no uploads.
 
 ## Still owed (after publishing, like the other sites' live checks)
 
-- A real play-through in a phone + desktop browser: photo upload → face on
-  the runner, lane switching, jump/slide timing, game-over + best score.
+- A real play-through in a phone + desktop browser: photo upload → print on
+  the runner's back, lane switching, jump/slide timing, game-over + best score.
   This environment cannot play a canvas game end-to-end.
 
 ## Honest limits (stated on the page)
 
-- 2D runner: the photo becomes the character's face on a drawn runner body,
-  not a full 3D avatar.
+- 2D runner: the character is drawn from behind with the photo printed on
+  the jacket's back, not a full 3D avatar.
 - `roundRect` has a plain-rect fallback for older phone browsers.
 
 ## Publishing (needs Abubakar, same as always)
