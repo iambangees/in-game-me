@@ -1,6 +1,7 @@
-/* In-Game-Me — a 3-lane endless runner. Your photo becomes the runner's face.
-   Fully client-side: the photo never leaves the browser (kept in localStorage
-   as a downscaled data URL, only to draw your face). Pure helpers at the
+/* In-Game-Me — a 3-lane endless runner. You see the runner from behind,
+   the way a runner should be seen; your photo rides printed on the back
+   of the runner's jacket. Fully client-side: the photo never leaves the
+   browser (kept in localStorage as a downscaled data URL). Pure helpers at the
    bottom are exported for Node tests; the browser game uses the same code.
 
    v2 (2026-11-22): wide full-screen stage, richer world (day→golden→dusk
@@ -669,11 +670,43 @@
     bodyGrad.addColorStop(0, "#fbbf24"); bodyGrad.addColorStop(1, "#d97706");
     ctx.fillStyle = bodyGrad;
     ctx.beginPath(); ctx.roundRect(x - bw / 2, y - bh - bob, bw, bh, 9 * s); ctx.fill();
-    // Arms swinging
+    // Jacket back: hood roll at the neck, side seams, and your photo
+    // printed on the back (a star emblem when there's no photo).
+    ctx.fillStyle = "#b45309";
+    ctx.beginPath(); ctx.roundRect(x - 9 * s, y - bh - bob - 1 * s, 18 * s, 7 * s, 3.5 * s); ctx.fill();
+    ctx.strokeStyle = "rgba(120,53,15,0.45)"; ctx.lineWidth = 1.4 * s;
+    ctx.beginPath(); ctx.moveTo(x - bw / 2 + 4 * s, y - bh - bob + 5 * s); ctx.lineTo(x - bw / 2 + 4 * s, y - 3 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + bw / 2 - 4 * s, y - bh - bob + 5 * s); ctx.lineTo(x + bw / 2 - 4 * s, y - 3 * s); ctx.stroke();
+    var patch = Math.min(19 * s, bh - 7 * s);
+    if (patch > 6 * s) {
+      var px0 = x - patch / 2, py0 = y - bob - bh + (bh - patch) / 2 + 2 * s;
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(px0, py0, patch, patch, 3.5 * s); ctx.clip();
+      if (faceLoaded && faceImg) { ctx.drawImage(faceImg, px0, py0, patch, patch); }
+      else {
+        ctx.fillStyle = "#fff7e0"; ctx.fillRect(px0, py0, patch, patch);
+        ctx.fillStyle = "#d97706";
+        ctx.beginPath();
+        var cxp = x, cyp = py0 + patch / 2, R = patch * 0.34, r2 = patch * 0.15;
+        for (var k = 0; k < 10; k++) {
+          var ang = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 === 0 ? R : r2;
+          var vx = cxp + Math.cos(ang) * rad, vy2 = cyp + Math.sin(ang) * rad;
+          if (k === 0) ctx.moveTo(vx, vy2); else ctx.lineTo(vx, vy2);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.6 * s;
+      ctx.beginPath(); ctx.roundRect(px0, py0, patch, patch, 3.5 * s); ctx.stroke();
+    }
+    // Arms swinging (from behind: sleeves, with hands at the ends)
     ctx.fillStyle = "#d97706";
     var armSwing = player.sliding ? 0 : Math.sin(now / 95) * 7 * s;
     ctx.beginPath(); ctx.roundRect(x - bw / 2 - 7 * s, y - bh - bob + 6 * s + armSwing, 7 * s, 17 * s, 3 * s); ctx.fill();
     ctx.beginPath(); ctx.roundRect(x + bw / 2, y - bh - bob + 6 * s - armSwing, 7 * s, 17 * s, 3 * s); ctx.fill();
+    ctx.fillStyle = "#e8b08a";
+    ctx.beginPath(); ctx.arc(x - bw / 2 - 3.5 * s, y - bh - bob + 24 * s + armSwing, 3.2 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + bw / 2 + 3.5 * s, y - bh - bob + 24 * s - armSwing, 3.2 * s, 0, Math.PI * 2); ctx.fill();
     // Legs running
     ctx.fillStyle = "#1e3a5f";
     var legSwing = player.sliding ? 0 : Math.sin(now / 95) * 7 * s;
@@ -684,20 +717,37 @@
     ctx.fillStyle = "#dc2626";
     ctx.fillRect(x - bw / 2 + 1 * s, y + 9 * s + legSwing, 11 * s, 5 * s);
     ctx.fillRect(x + bw / 2 - 12 * s, y + 9 * s - legSwing, 11 * s, 5 * s);
-    // Head: your photo, circular-cropped — or a default face.
+    // Head, seen from behind: hair, ears and a backwards cap. No face —
+    // the runner faces the track, not the camera.
     var hr = 17.5 * s, hy = y - bh - bob - hr + 5 * s;
+    // Ears
+    ctx.fillStyle = "#e8b08a";
+    ctx.beginPath(); ctx.arc(x - hr + 1 * s, hy + 2 * s, 3.6 * s, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + hr - 1 * s, hy + 2 * s, 3.6 * s, 0, Math.PI * 2); ctx.fill();
+    // Hair — the full back of the head
+    ctx.fillStyle = "#3f2a1d";
+    ctx.beginPath(); ctx.arc(x, hy, hr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.beginPath(); ctx.arc(x - 4 * s, hy - 5 * s, hr * 0.62, 0, Math.PI * 2); ctx.fill();
+    // Backwards cap: red dome across the top of the head…
     ctx.save();
     ctx.beginPath(); ctx.arc(x, hy, hr, 0, Math.PI * 2); ctx.clip();
-    if (faceLoaded && faceImg) { ctx.drawImage(faceImg, x - hr, hy - hr, hr * 2, hr * 2); }
-    else {
-      ctx.fillStyle = "#ffd9b3"; ctx.fillRect(x - hr, hy - hr, hr * 2, hr * 2);
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath(); ctx.arc(x - 6 * s, hy - 3 * s, 1.9 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(x + 6 * s, hy - 3 * s, 1.9 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.7 * s;
-      ctx.beginPath(); ctx.arc(x, hy + 3 * s, 6.5 * s, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    }
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(x - hr, hy - hr, hr * 2, hr * 1.06);
+    ctx.fillStyle = "rgba(0,0,0,0.12)";
+    ctx.fillRect(x - hr, hy + hr * 0.02, hr * 2, 2.2 * s);
     ctx.restore();
+    // …the adjustable strap across the back…
+    ctx.fillStyle = "#9ca3af";
+    ctx.fillRect(x - 8.5 * s, hy + hr * 0.18, 17 * s, 3.4 * s);
+    ctx.fillStyle = "#6b7280";
+    for (var dot = -1; dot <= 1; dot++) { ctx.beginPath(); ctx.arc(x + dot * 5 * s, hy + hr * 0.18 + 1.7 * s, 1.1 * s, 0, Math.PI * 2); ctx.fill(); }
+    // …and the brim pointing back at the viewer, over the neck.
+    ctx.fillStyle = "#b91c1c";
+    ctx.beginPath(); ctx.roundRect(x - 10.5 * s, hy + hr * 0.52, 21 * s, 6 * s, 3 * s); ctx.fill();
+    // Cap button
+    ctx.fillStyle = "#7f1d1d";
+    ctx.beginPath(); ctx.arc(x, hy - hr + 1.5 * s, 2.6 * s, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#0b1e2e"; ctx.lineWidth = 2.5 * s;
     ctx.beginPath(); ctx.arc(x, hy, hr, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
