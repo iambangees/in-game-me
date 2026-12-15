@@ -115,6 +115,7 @@
   var overlayTitle = document.getElementById("overlay-title");
   var overlayText = document.getElementById("overlay-text");
   var startBtn = document.getElementById("start-btn");
+  var startLabel = document.getElementById("start-label") || startBtn;
   var photoInput = document.getElementById("photo-input");
   var photoPreview = document.getElementById("photo-preview");
   var removePhotoBtn = document.getElementById("remove-photo");
@@ -175,14 +176,24 @@
 
   function paintLives() {
     if (!shieldEl) return;
-    var hearts = "";
-    for (var hi = 0; hi < 3; hi++) hearts += hi < (3 - strikes) ? "❤️" : "🖤";
-    shieldEl.textContent = hearts + (shield ? " 🛡" : "");
+    var IC = (typeof InGameMeIcons !== "undefined") ? InGameMeIcons : null;
+    var html = "";
+    for (var hi = 0; hi < 3; hi++) {
+      var on = hi < (3 - strikes);
+      html += IC ? IC.icon(on ? "heart" : "heartOff", 20, on ? "heart-on" : "heart-off")
+                 : '<span class="' + (on ? "heart-on" : "heart-off") + '">' + (3 - strikes) + "</span>";
+    }
+    if (shield && IC) html += IC.icon("shield", 20, "shield-on");
+    shieldEl.innerHTML = html;
+    shieldEl.setAttribute("aria-label",
+      (3 - strikes) + (3 - strikes === 1 ? " life" : " lives") +
+      (shield ? ", shield ready" : ", shield used"));
   }
   var faceImg = null, faceLoaded = false;
 
   try { best = parseInt(localStorage.getItem("igm-best") || "0", 10) || 0; } catch (e) { best = 0; }
   bestEl.textContent = best;
+  paintLives();
 
   function loadFace() {
     try {
@@ -250,7 +261,7 @@
     if (score > best) { best = score; try { localStorage.setItem("igm-best", String(best)); } catch (e) {} bestEl.textContent = best; }
     overlayTitle.textContent = "Game Over";
     overlayText.innerHTML = "Score <b>" + score + "</b> · " + Math.floor(distanceM) + " m · " + coins + " coins.<br>Best: <b>" + best + "</b>";
-    startBtn.textContent = "Run again";
+    startLabel.textContent = "Run again";
     overlay.style.display = "flex";
   }
 
@@ -278,7 +289,7 @@
   startBtn.addEventListener("click", startGame);
   pauseBtn.addEventListener("click", togglePause);
   function togglePause() {
-    if (state === "running" || state === "ready") { state = "paused"; overlayTitle.textContent = "Paused"; overlayText.textContent = "Take a breather — the track waits."; startBtn.textContent = "Keep running"; overlay.style.display = "flex"; }
+    if (state === "running" || state === "ready") { state = "paused"; overlayTitle.textContent = "Paused"; overlayText.textContent = "Take a breather — the track waits."; startLabel.textContent = "Keep running"; overlay.style.display = "flex"; }
     else if (state === "paused") { state = "running"; overlay.style.display = "none"; lastT = performance.now(); requestAnimationFrame(tick); }
   }
 
@@ -318,7 +329,7 @@
     try {
       overlayTitle.textContent = "Something hiccuped";
       overlayText.textContent = "Error: " + (e.message || "unknown") + " — tap below to restart the run.";
-      startBtn.textContent = "Restart";
+      startLabel.textContent = "Restart";
       overlay.style.display = "flex";
     } catch (ignored) {}
   });
@@ -352,7 +363,7 @@
     } else {
       overlayTitle.textContent = "Game stalled";
       overlayText.textContent = "The animation loop stopped and could not be restarted. State: " + state + ", distance " + Math.floor(distanceM) + " m, frame " + frameCount + ". Tap below to run again.";
-      startBtn.textContent = "Run again";
+      startLabel.textContent = "Run again";
       overlay.style.display = "flex";
       state = "over";
     }

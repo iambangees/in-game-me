@@ -1,5 +1,5 @@
-const CACHE = "in-game-me-pwa-v12";
-const ASSETS = ["./", "./index.html", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./banner.png"];
+const CACHE = "in-game-me-pwa-v13";
+const ASSETS = ["./", "./index.html", "./app.js", "./icons.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./banner.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

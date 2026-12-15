@@ -52,6 +52,44 @@
   @media (max-width:640px) { .wrap { padding:20px 12px 48px; } h1 { font-size:34px; } .hud { gap:6px; } .stat .l { font-size:10px; letter-spacing:.06em; } .card { padding:16px; } .overlay { padding:16px; } .overlay h2 { font-size:24px; } .pad { grid-template-columns:repeat(4,minmax(0,1fr)); } .toprow .pad { flex:1 1 100%; } #pause-btn { flex:0 0 64px; } #fs-btn { flex:1; } }
   @media (max-height:500px) { .overlay { justify-content:safe center; gap:8px; padding:14px; } .overlay h2 { font-size:22px; } .overlay p { font-size:13.5px; line-height:1.45; } }
   .bangees-more a { display:inline-block; padding:10px 6px; }
+  /* Icon system + polish pass */
+  .ic { display:inline-block; vertical-align:-.22em; flex:none; }
+  .ic-wrap { display:inline-flex; align-items:center; justify-content:center; }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .brand-tile { width:52px; height:52px; border-radius:15px; flex:none; display:flex; align-items:center; justify-content:center;
+    color:#231303; background:linear-gradient(140deg,#fde68a,#f59e0b 55%,#fb7185);
+    box-shadow:0 10px 26px rgba(245,158,11,.35), inset 0 1px 0 rgba(255,255,255,.55); }
+  .stat { background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,0) 55%),var(--card);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 8px 22px rgba(0,0,0,.25); }
+  .stat .l { display:flex; align-items:center; justify-content:center; gap:5px; }
+  .stat .l .ic { color:var(--amber); }
+  #shield { display:flex; align-items:center; justify-content:center; gap:2px; min-height:30px; }
+  #shield svg { width:clamp(12px,4.2vw,20px); height:auto; }
+  #shield .heart-on { color:#fb7185; filter:drop-shadow(0 2px 5px rgba(251,113,133,.45)); }
+  #shield .heart-off { color:#3d5a70; }
+  #shield .shield-on { color:#67e8f9; margin-left:4px; filter:drop-shadow(0 2px 6px rgba(103,232,249,.5)); }
+  button { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease; }
+  button:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 8px 20px rgba(0,0,0,.3); }
+  button:active:not(:disabled) { transform:translateY(0) scale(.98); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid rgba(253,230,138,.75); outline-offset:2px; }
+  #start-btn { background:linear-gradient(135deg,#fde68a,#f59e0b 60%,#f97316); box-shadow:0 12px 30px rgba(245,158,11,.35); padding:14px 26px; font-size:16px; }
+  .overlay { backdrop-filter:blur(3px); }
+  .card { box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 14px 34px rgba(0,0,0,.28); }
+  .card h2 { display:flex; align-items:center; gap:9px; }
+  .card h2 .ic { color:var(--amber); }
+  .legend { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 2px; }
+  .legend span { display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.05);
+    border:1px solid var(--line); border-radius:999px; padding:6px 12px 6px 8px; font-size:13px; color:var(--muted); }
+  .legend b { color:var(--text); }
+  .legend .sw { width:22px; height:22px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; color:#fff; }
+  .sw-barrier { background:linear-gradient(140deg,#fb923c,#ea580c); }
+  .sw-over { background:linear-gradient(140deg,#c084fc,#9333ea); }
+  .sw-train { background:linear-gradient(140deg,#f87171,#dc2626); }
+  .sw-coin { background:linear-gradient(140deg,#fde68a,#f59e0b); color:#7c4a03 !important; }
+  .keys kbd { background:rgba(255,255,255,.08); border:1px solid var(--line); border-bottom-width:2px;
+    border-radius:6px; padding:1px 7px; font-family:inherit; font-size:13px; color:var(--text); }
+  @media (prefers-reduced-motion: reduce) { button { transition:none; } button:hover:not(:disabled) { transform:none; } }
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -59,15 +97,15 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>In-Game-Me</h1>
+  <div class="brand"><span class="brand-tile" data-icon="gamepad" data-icon-size="30"></span><h1>In-Game-Me</h1></div>
   <p class="tag">You are the runner. Upload your photo, hit start, and see how far you get — dodge the trains, jump the barriers, slide under the bars, grab the coins. The sky changes as you run: day, golden hour, dusk.</p>
 
   <div class="hud">
-    <div class="stat"><div class="n" id="score">0</div><div class="l">Score</div></div>
-    <div class="stat"><div class="n" id="coins">0</div><div class="l">Coins</div></div>
-    <div class="stat"><div class="n" id="stage">1</div><div class="l">Stage</div></div>
-    <div class="stat"><div class="n" id="shield">❤️❤️❤️ 🛡</div><div class="l">Lives</div></div>
-    <div class="stat"><div class="n" id="best">0</div><div class="l">Best</div></div>
+    <div class="stat"><div class="n" id="score">0</div><div class="l"><span data-icon="target" data-icon-size="14"></span>Score</div></div>
+    <div class="stat"><div class="n" id="coins">0</div><div class="l"><span data-icon="coin" data-icon-size="14"></span>Coins</div></div>
+    <div class="stat"><div class="n" id="stage">1</div><div class="l"><span data-icon="flag" data-icon-size="14"></span>Stage</div></div>
+    <div class="stat"><div class="n" id="shield" role="img" aria-label="3 lives, shield ready"></div><div class="l"><span data-icon="heart" data-icon-size="14"></span>Lives</div></div>
+    <div class="stat"><div class="n" id="best">0</div><div class="l"><span data-icon="trophy" data-icon-size="14"></span>Best</div></div>
   </div>
 
   <div class="game-shell" id="game-shell">
@@ -75,45 +113,51 @@
     <div class="overlay" id="overlay">
       <h2 id="overlay-title">Ready to run?</h2>
       <p id="overlay-text">You see the runner from behind, the way a runner should be seen — and your photo rides printed on the back of the runner's jacket. No photo? The jacket carries a star instead — the game is the same either way.</p>
-      <button id="start-btn">Start running</button>
+      <button id="start-btn"><span data-icon="play" data-icon-size="20"></span><span id="start-label">Start running</span></button>
     </div>
   </div>
   <div class="toprow" style="margin-top:12px;">
     <div class="pad" style="margin-top:0;">
-      <button class="ghost" data-move="left">◀ Left</button>
-      <button class="ghost" data-move="jump">▲ Jump</button>
-      <button class="ghost" data-move="slide">▼ Slide</button>
-      <button class="ghost" data-move="right">Right ▶</button>
+      <button class="ghost" data-move="left" aria-label="Move left"><span data-icon="arrowLeft" data-icon-size="18"></span>Left</button>
+      <button class="ghost" data-move="jump" aria-label="Jump"><span data-icon="arrowUp" data-icon-size="18"></span>Jump</button>
+      <button class="ghost" data-move="slide" aria-label="Slide"><span data-icon="arrowDown" data-icon-size="18"></span>Slide</button>
+      <button class="ghost" data-move="right" aria-label="Move right">Right<span data-icon="arrowRight" data-icon-size="18"></span></button>
     </div>
-    <button class="ghost" id="pause-btn" style="margin-left:8px;">⏸</button>
-    <button class="ghost" id="fs-btn" style="margin-left:8px;">⛶ Full screen</button>
+    <button class="ghost" id="pause-btn" style="margin-left:8px;" aria-label="Pause"><span data-icon="pause" data-icon-size="18"></span></button>
+    <button class="ghost" id="fs-btn" style="margin-left:8px;"><span data-icon="fullscreen" data-icon-size="18"></span>Full screen</button>
   </div>
 
   <div class="card">
-    <h2>Put yourself in the game</h2>
+    <h2><span data-icon="image" data-icon-size="22"></span>Put yourself in the game</h2>
     <p class="hint">Your photo is printed on the back of the runner's jacket. It never leaves your browser — it is stored only on this device, and you can remove it any time.</p>
     <div class="photo-row">
       <img id="photo-preview" alt="Your runner photo">
       <input type="file" id="photo-input" accept="image/*">
-      <button class="ghost" id="remove-photo" style="display:none;">Remove photo</button>
+      <button class="ghost" id="remove-photo" style="display:none;"><span data-icon="trash" data-icon-size="17"></span>Remove photo</button>
     </div>
   </div>
 
   <div class="card">
-    <h2>How to play</h2>
+    <h2><span data-icon="gamepad" data-icon-size="22"></span>How to play</h2>
     <div class="keys">
-      <b>← →</b> or swipe — switch lane &nbsp;·&nbsp; <b>↑ / Space</b> or swipe up — jump<br>
-      <b>↓</b> or swipe down — slide &nbsp;·&nbsp; <b>P</b> — pause<br>
-      🟧 <b>Orange barrier</b> — jump it &nbsp;·&nbsp; 🟪 <b>Purple bar</b> — slide under it<br>
-      🚂 <b>Red train</b> — can't jump or slide it, switch lane &nbsp;·&nbsp; <b>🪙</b> — 5 points each
+      <kbd>←</kbd> <kbd>→</kbd> or swipe — switch lane &nbsp;·&nbsp; <kbd>↑</kbd> / <kbd>Space</kbd> or swipe up — jump<br>
+      <kbd>↓</kbd> or swipe down — slide &nbsp;·&nbsp; <kbd>P</kbd> — pause
     </div>
-    <p class="hint" style="margin-top:12px;">The pace starts slow and builds gently, and a new stage starts every 250 m. One hit no longer ends your run: you have <b>3 lives</b> (the ❤️ hearts up top) — three hits and it's game over. A <b>🛡 shield</b> also absorbs one extra hit for free each run (watch for the cyan ring around the runner). Tap <b>⛶ Full screen</b> for the full wide-screen view. Best score is saved on this device only.</p>
+    <div class="legend">
+      <span><i class="sw sw-barrier" data-icon="barrier" data-icon-size="15"></i><b>Orange barrier</b> jump it</span>
+      <span><i class="sw sw-over" data-icon="overhead" data-icon-size="15"></i><b>Purple bar</b> slide under it</span>
+      <span><i class="sw sw-train" data-icon="train" data-icon-size="15"></i><b>Red train</b> switch lane</span>
+      <span><i class="sw sw-coin" data-icon="coin" data-icon-size="15"></i><b>Coin</b> 5 points each</span>
+    </div>
+    <p class="hint" style="margin-top:12px;">The pace starts slow and builds gently, and a new stage starts every 250 m. One hit no longer ends your run: you have <b>3 lives</b> (the hearts up top) — three hits and it's game over. A <b>shield</b> also absorbs one extra hit for free each run (watch for the cyan ring around the runner). Tap <b>Full screen</b> for the full wide-screen view. Best score is saved on this device only.</p>
   </div>
 
   <p class="foot">Honest limits: this is a 2D runner — you see the character from behind, with your photo printed on the jacket's back, not a full 3D avatar of you. Everything runs in your browser; no account, no uploads, no ads.</p>
 
-<footer class="bangees-more" style="margin-top:44px;background:#081226;color:#e8eefc;padding:22px 16px 26px;text-align:center;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><nav style="font-size:15px;line-height:2;"><a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;">More projects by Bangees →</a></nav></footer>
+<footer class="bangees-more" style="margin-top:44px;background:#081226;color:#e8eefc;padding:22px 16px 26px;text-align:center;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><nav style="font-size:15px;line-height:2;"><a href="https://iambangees.github.io/bangees-hub/" style="color:#cfe0ff;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:7px;"><span data-icon="sparkles" data-icon-size="17"></span>More projects by Bangees<span data-icon="arrowRight" data-icon-size="16"></span></a></nav></footer>
 </div>
+<script src="icons.js"></script>
+<script>InGameMeIcons.hydrate();</script>
 <script src="app.js"></script>
 </body>
 </html>
